@@ -1,0 +1,16 @@
+{
+  "name": "electro-master-apk",
+  "version": "1.0.0",
+  "description": "Тренажёр по квартирной электрике: сопротивление, сечения, автоматы и защита",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

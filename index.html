@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ЭлектроМастер</title>
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --surface: #12181d;
+    --surface-2: #192229;
+    --border: #24313b;
+    --text: #e8f1f5;
+    --muted: #8295a3;
+    --green: #00ff88;
+    --green-dim: rgba(0, 255, 136, 0.14);
+    --red: #ff3b5c;
+    --red-dim: rgba(255, 59, 92, 0.15);
+    --amber: #ffb800;
+    --amber-dim: rgba(255, 184, 0, 0.15);
+    --cyan: #00d2ff;
+    --cyan-dim: rgba(0, 210, 255, 0.14);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font-weight: 900;
+    font-size: 18px;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .brand-text .rank {
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .sound-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  /* Main scrollable area */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-view {
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .tab-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+  }
+
+  .badge.green { background: var(--green-dim); border-color: rgba(0,255,136,0.35); color: var(--green); }
+  .badge.red { background: var(--red-dim); border-color: rgba(255,59,92,0.35); color: var(--red); }
+  .badge.amber { background: var(--amber-dim); border-color: rgba(255,184,0,0.35); color: var(--amber); }
+
+  /* Verdict Mode */
+  .scenario-text {
+    font-size: 17px;
+    line-height: 1.45;
+    font-weight: 600;
+    margin: 12px 0 14px;
+  }
+
+  .specs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .verdict-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 15px 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-ok {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1.5px solid var(--green);
+  }
+
+  .btn-fire {
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1.5px solid var(--red);
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #05120a;
+    width: 100%;
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+  .feedback-box.correct { background: var(--green-dim); border-color: rgba(0,255,136,0.45); }
+  .feedback-box.wrong { background: var(--red-dim); border-color: rgba(255,59,92,0.45); }
+  .feedback-box.warn { background: var(--amber-dim); border-color: rgba(255,184,0,0.45); }
+
+  .feedback-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .feedback-desc {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text);
+    margin: 0 0 12px;
+  }
+
+  .formula-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,0.35);
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--cyan);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  /* Simulator Mode */
+  .sim-visual {
+    background: #080b0d;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .wire-svg {
+    width: 100%;
+    height: 82px;
+    display: block;
+  }
+
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .metric {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+
+  .metric-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .control-group {
+    margin-bottom: 12px;
+  }
+
+  .control-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    flex: 1;
+    min-width: 56px;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .chip.selected {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* Sabotage Mode */
+  .sabotage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sabotage-item {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .sabotage-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .sabotage-item.is-right {
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .sabotage-item.is-wrong {
+    border-color: var(--red);
+    background: var(--red-dim);
+  }
+
+  /* Reference & Calculator */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  td strong {
+    color: var(--green);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .input-box label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .input-box input, .input-box select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .rule-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-item b { color: var(--amber); }
+
+  /* Bottom Nav */
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .nav-btn .ico {
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .nav-btn.active {
+    color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .pulse-red {
+    animation: pulseDanger 0.7s infinite alternate;
+  }
+
+  @keyframes pulseDanger {
+    from { filter: drop-shadow(0 0 2px #ff3b5c); }
+    to { filter: drop-shadow(0 0 12px #ff3b5c); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo-badge">⚡</div>
+      <div class="brand-text">
+        <h1>ЭлектроМастер</h1>
+        <div class="rank" id="rankLabel">Стажёр · Серия: 0</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill" id="xpLabel">0 XP</div>
+      <button class="sound-btn" id="soundToggle" title="Звук">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: VERDICT -->
+    <section id="tab-verdict" class="tab-view active">
+      <div class="card">
+        <div class="card-title">
+          <span>ГОДНО / ПОЖАР</span>
+          <span class="badge" id="verdictCounter">1 / 18</span>
+        </div>
+        <div class="specs-row" id="verdictSpecs"></div>
+        <div class="scenario-text" id="verdictQuestion"></div>
+
+        <div class="verdict-actions" id="verdictButtons">
+          <button class="btn btn-ok" onclick="answerVerdict(true)">✓ ГОДНО</button>
+          <button class="btn btn-fire" onclick="answerVerdict(false)">🔥 ПОЖАР</button>
+        </div>
+
+        <div class="feedback-box" id="verdictFeedback">
+          <div class="feedback-title" id="verdictFbTitle"></div>
+          <div class="formula-pill" id="verdictFbFormula"></div>
+          <p class="feedback-desc" id="verdictFbDesc"></p>
+          <button class="btn btn-primary" onclick="nextVerdict()">Следующая ситуация →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATOR -->
+    <section id="tab-sim" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>ПОДАЙ ПИТАНИЕ</span>
+          <span class="badge amber" id="simTaskCounter">Задача 1 / 8</span>
+        </div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px;" id="simTaskTitle"></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px;" id="simTaskDesc"></div>
+
+        <div class="sim-visual">
+          <svg class="wire-svg" viewBox="0 0 320 82">
+            <!-- Breaker -->
+            <rect x="10" y="16" width="54" height="50" rx="8" fill="#192229" stroke="#364857" stroke-width="2"/>
+            <text x="37" y="36" fill="#8295a3" font-size="9" text-anchor="middle" font-weight="700">АВТОМАТ</text>
+            <text x="37" y="53" id="svgBreakerTxt" fill="#00d2ff" font-size="13" text-anchor="middle" font-weight="800">C16</text>
+
+            <!-- Wire L -->
+            <line id="svgWireL" x1="64" y1="32" x2="246" y2="32" stroke="#00ff88" stroke-width="5" stroke-linecap="round"/>
+            <!-- Wire N -->
+            <line id="svgWireN" x1="64" y1="50" x2="246" y2="50" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
+            <!-- Contact joint -->
+            <circle id="svgJoint" cx="155" cy="32" r="7" fill="#192229" stroke="#00ff88" stroke-width="2.5"/>
+            <text x="155" y="16" id="svgTempTxt" fill="#8295a3" font-size="10" text-anchor="middle" font-weight="700">24°C</text>
+            <text x="155" y="72" id="svgStatusTxt" fill="#8295a3" font-size="10" text-anchor="middle" font-weight="700">Ожидание подачи 230В</text>
+
+            <!-- Load -->
+            <rect x="246" y="16" width="64" height="50" rx="8" fill="#192229" stroke="#364857" stroke-width="2"/>
+            <text x="278" y="36" fill="#8295a3" font-size="9" text-anchor="middle" font-weight="700">НАГРУЗКА</text>
+            <text x="278" y="53" id="svgLoadTxt" fill="#ffb800" font-size="12" text-anchor="middle" font-weight="800">3.5 кВт</text>
+          </svg>
+
+          <div class="sim-metrics">
+            <div class="metric">
+              <div class="metric-val" id="mCurrent">— А</div>
+              <div class="metric-lbl">Ток I = P/U</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val" id="mDrop">— %</div>
+              <div class="metric-lbl">Падение ΔU</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val" id="mHeat">— Вт</div>
+              <div class="metric-lbl">Нагрев I²R</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Материал жилы</span><span id="rhoHint">Cu: ρ = 0.0175</span></div>
+          <div class="chip-row" data-group="mat">
+            <div class="chip selected" data-val="cu" onclick="setSim('mat','cu',this)">Медь (Cu)</div>
+            <div class="chip" data-val="al" onclick="setSim('mat','al',this)">Алюминий (Al)</div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Сечение кабеля (мм²)</span></div>
+          <div class="chip-row" data-group="sec">
+            <div class="chip" data-val="1.5" onclick="setSim('sec',1.5,this)">1.5</div>
+            <div class="chip selected" data-val="2.5" onclick="setSim('sec',2.5,this)">2.5</div>
+            <div class="chip" data-val="4" onclick="setSim('sec',4,this)">4.0</div>
+            <div class="chip" data-val="6" onclick="setSim('sec',6,this)">6.0</div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Автомат (характеристика C)</span></div>
+          <div class="chip-row" data-group="brk">
+            <div class="chip" data-val="10" onclick="setSim('brk',10,this)">C10</div>
+            <div class="chip selected" data-val="16" onclick="setSim('brk',16,this)">C16</div>
+            <div class="chip" data-val="20" onclick="setSim('brk',20,this)">C20</div>
+            <div class="chip" data-val="25" onclick="setSim('brk',25,this)">C25</div>
+            <div class="chip" data-val="32" onclick="setSim('brk',32,this)">C32</div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>УЗО 30 мА и качество контакта</span></div>
+          <div class="chip-row" style="margin-bottom:6px;" data-group="rcd">
+            <div class="chip" data-val="0" onclick="setSim('rcd',0,this)">Без УЗО</div>
+            <div class="chip selected" data-val="1" onclick="setSim('rcd',1,this)">УЗО 30 мА</div>
+          </div>
+          <div class="chip-row" data-group="joint">
+            <div class="chip selected" data-val="good" onclick="setSim('joint','good',this)">Гильза / WAGO</div>
+            <div class="chip" data-val="bad" onclick="setSim('joint','bad',this)">Слабая скрутка</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="runSimulation()">⚡ ПОДАТЬ 230В</button>
+
+        <div class="feedback-box" id="simFeedback">
+          <div class="feedback-title" id="simFbTitle"></div>
+          <p class="feedback-desc" id="simFbDesc"></p>
+          <button class="btn btn-secondary" onclick="nextSimTask()">Следующая задача →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SABOTAGE -->
+    <section id="tab-sabotage" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>НАЙДИ ДИВЕРСИЮ</span>
+          <span class="badge red" id="sabCounter">Кейс 1 / 8</span>
+        </div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;" id="sabTitle"></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">В этой схеме 3 пункта нормальные, а 1 — опасный косяк. Ткни в него:</div>
+
+        <div class="sabotage-list" id="sabList"></div>
+
+        <div class="feedback-box" id="sabFeedback">
+          <div class="feedback-title" id="sabFbTitle"></div>
+          <p class="feedback-desc" id="sabFbDesc"></p>
+          <button class="btn btn-primary" onclick="nextSabotage()">Следующий кейс →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHEAT SHEET + CALCULATOR -->
+    <section id="tab-ref" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>Калькулятор линии (230В)</span></div>
+        <div class="calc-grid">
+          <div class="input-box">
+            <label>Мощность (Вт)</label>
+            <input type="number" id="cPower" value="3500" oninput="updateCalc()">
+          </div>
+          <div class="input-box">
+            <label>Длина трассы (м)</label>
+            <input type="number" id="cLen" value="18" oninput="updateCalc()">
+          </div>
+          <div class="input-box">
+            <label>Сечение (мм²)</label>
+            <select id="cSec" onchange="updateCalc()">
+              <option value="1.5">1.5 мм²</option>
+              <option value="2.5" selected>2.5 мм²</option>
+              <option value="4">4.0 мм²</option>
+              <option value="6">6.0 мм²</option>
+              <option value="10">10.0 мм²</option>
+            </select>
+          </div>
+          <div class="input-box">
+            <label>Материал</label>
+            <select id="cMat" onchange="updateCalc()">
+              <option value="cu" selected>Медь (Cu)</option>
+              <option value="al">Алюминий (Al)</option>
+            </select>
+          </div>
+        </div>
+        <div class="formula-pill" id="calcOut" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Таблица меди (ВВГнг-LS в стене)</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Сечение</th>
+              <th>Автомат</th>
+              <th>До кВт</th>
+              <th>Куда</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1.5 мм²</strong></td><td>C10</td><td>2.3 кВт</td><td>Освещение</td></tr>
+            <tr><td><strong>2.5 мм²</strong></td><td>C16</td><td>3.6 кВт</td><td>Розетки, духовка</td></tr>
+            <tr><td><strong>4.0 мм²</strong></td><td>C25</td><td>5.7 кВт</td><td>Варочная (средн.)</td></tr>
+            <tr><td><strong>6.0 мм²</strong></td><td>C32</td><td>7.3 кВт</td><td>Варочная 7 кВт, ввод</td></tr>
+            <tr><td><strong>10.0 мм²</strong></td><td>C40-50</td><td>11 кВт</td><td>Ввод в квартиру</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Физика и база без воды</span></div>
+        <div class="rule-item"><b>1. Автомат защищает кабель, а не чайник.</b> Ставить C25 на медь 2.5 мм² нельзя: при токе 28–32А автомат не отключится часами, а изоляция и розетка (на 16А) поплывут.</div>
+        <div class="rule-item"><b>2. Нагрев = I² × R.</b> Ток в квадрате! Если плохой контакт дал сопротивление всего 0.5 Ом, то при токе 16А на этом маленьком участке выделится 128 Вт тепла — как паяльник внутри стены.</div>
+        <div class="rule-item"><b>3. Медь + Алюминий напрямую = пожар.</b> Из-за гальванической пары контакт окисляется, растёт сопротивление R, алюминий «течёт» под винтом и ослабевает. Соединять только через клеммы с пастой (WAGO 222/221 + паста) или гильзы ГАМ.</div>
+        <div class="rule-item"><b>4. УЗО vs Автомат.</b> Автомат спасает от КЗ и перегрузки. УЗО (30 мА, для ванной 10–30 мА) спасает жизнь при утечке тока на корпус или через человека. УЗО не защищает само себя от перегрузки — его номинал должен быть ≥ номиналу вышестоящего автомата.</div>
+        <div class="rule-item"><b>5. Выключатель всегда рвёт фазу (L).</b> Если порвать ноль (N), свет погаснет, но на патроне останется 230В относительно земли.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('verdict', this)">
+      <span class="ico">🔥</span><span>Вердикт</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('sim', this)">
+      <span class="ico">⚡</span><span>Физика</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('sabotage', this)">
+      <span class="ico">🕵️</span><span>Диверсия</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('ref', this)">
+      <span class="ico">📘</span><span>Шпора</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// --- STATE & AUDIO (STRICTLY NO VIBRATION) ---
+let state = JSON.parse(localStorage.getItem('em_state_v1') || '{"xp":0,"streak":0,"vIdx":0,"sIdx":0,"sabIdx":0,"sound":true}');
+let audioCtx = null;
+
+function saveState() {
+  localStorage.setItem('em_state_v1', JSON.stringify(state));
+  updateHeader();
+}
+
+function getRank(xp) {
+  if (xp < 100) return 'Стажёр';
+  if (xp < 250) return 'Подмастерье';
+  if (xp < 450) return 'Монтажник';
+  if (xp < 700) return 'Инженер щитка';
+  return 'Главный энергетик';
+}
+
+function updateHeader() {
+  document.getElementById('xpLabel').textContent = state.xp + ' XP';
+  document.getElementById('rankLabel').textContent = `${getRank(state.xp)} · Серия: ${state.streak}`;
+  document.getElementById('soundToggle').textContent = state.sound ? '🔊' : '🔇';
+}
+
+document.getElementById('soundToggle').onclick = () => {
+  state.sound = !state.sound;
+  saveState();
+};
+
+function playTone(type) {
+  if (!state.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'ok') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === 'bad') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(170, now);
+      osc.frequency.linearRampToValueAtTime(95, now + 0.22);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.start(now); osc.stop(now + 0.06);
+    }
+  } catch (e) {}
+}
+
+function switchTab(id, btn) {
+  playTone('click');
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// --- TAB 1: VERDICT SCENARIOS ---
+const VERDICTS = [
+  {
+    specs: ['Медь 1.5 мм²', 'Автомат C25', 'Розетки кухни'],
+    q: 'На кухонные розетки прокинули медь 1.5 мм², но чтобы «не выбивало от чайника и микроволновки», поставили автомат C25.',
+    ok: false,
+    formula: 'I_тепл(C25) ≈ 1.45 × 25А = 36А >> I_доп(1.5 мм²) ≈ 15-19А',
+    desc: 'Классическая причина пожара. При токе 25–30А автомат C25 не сработает вообще, а жила 1.5 мм² нагреется выше допустимых 70°C и расплавит изоляцию в стене.'
+  },
+  {
+    specs: ['Медь 2.5 мм²', 'Автомат C16', 'Обычные розетки'],
+    q: 'Линия розеток в комнате выполнена кабелем ВВГнг-LS 3×2.5 мм², в щитке стоит автомат C16 и общее УЗО 40А 30 мА.',
+    ok: true,
+    formula: 'I_ном(C16) = 16А ≤ I_доп(2.5 мм²) ≈ 21-25А; Розетка = 16А',
+    desc: 'Эталонный вариант для квартиры. Автомат C16 надёжно защищает и кабель 2.5 мм², и сами розетки (которые рассчитаны максимум на 16А), а УЗО 30 мА страхует от утечек.'
+  },
+  {
+    specs: ['Медь + Алюминий', 'Скрутка', 'Изолента'],
+    q: 'При ремонте новую медную линию 2.5 мм² скрутили плоскогубцами напрямую со старым алюминием от застройщика и плотно замотали синей изолентой.',
+    ok: false,
+    formula: 'Гальваническая пара Cu–Al → оксид Al₂O₃ → R_конт ↑ → P = I²R ↑',
+    desc: 'Прямой контакт меди и алюминия запрещён. Оксидная плёнка и разное тепловое расширение быстро ослабляют скрутку, сопротивление контакта растёт, и узел начинает греться до возгорания.'
+  },
+  {
+    specs: ['Медь 1.5 мм²', 'Автомат C10', 'Освещение'],
+    q: 'На свет во всей квартире проложен кабель ВВГнг-LS 3×1.5 мм², защищённый автоматом C10.',
+    ok: true,
+    formula: 'P_макс(C10) = 10А × 230В = 2.3 кВт; I_доп(1.5 мм²) ≥ 15А',
+    desc: 'Полностью правильно. 2.3 кВт для современных светодиодных светильников — огромный запас, при этом автомат C10 гарантированно бережёт кабель 1.5 мм² и выключатели (обычно на 10А).'
+  },
+  {
+    specs: ['ШВВП 2×2.5', 'В штробе', 'Под штукатурку'],
+    q: 'Чтобы кабель легче гнулся в штробах, вместо жёсткого ВВГнг-LS замуровали в штукатурку мягкий многопроволочный шнур ШВВП.',
+    ok: false,
+    formula: 'Срок службы ШВВП: ~6–10 лет vs ВВГнг-LS: 30 лет',
+    desc: 'ШВВП и ПВС — это соединительные шнуры для удлинителей и приборов, а не кабели для стационарной проводки. Их изоляция быстрее стареет и трескается, а тонкие жилы быстрее окисляются.'
+  },
+  {
+    specs: ['Выключатель', 'Разрыв нуля (N)', 'Люстра'],
+    q: 'В распредкоробке на клавишный выключатель света пустили ноль (синий), а фазу кинули напрямую на люстру. Свет включается и выключается нормально.',
+    ok: false,
+    formula: 'Выключатель разомкнут → на патроне всё равно 230В относительно земли',
+    desc: 'Опасный косяк. При замене лампочки человек уверен, что свет выключен, но на контактах патрона сидит полноценная фаза. Плюс LED-лампы часто начинают тускло мигать в темноте.'
+  },
+  {
+    specs: ['Автомат C25', 'УЗО 16А 30мА', 'Последовательно'],
+    q: 'Вводной автомат в щитке C25, сразу после него поставили УЗО на 16А 30 мА, а дальше два автомата по C16.',
+    ok: false,
+    formula: 'I_узо(16А) < I_авт(25А) → риск перегрузки контактов УЗО',
+    desc: 'УЗО не умеет отключаться от перегрузки! Если суммарный ток пойдёт 24А, вводной C25 спокойно пропустит его, а внутренние контакты УЗО на 16А начнут плавиться. Номинал УЗО должен быть ≥ вводному автомату (или ≥ сумме нижестоящих).'
+  },
+  {
+    specs: ['Ванная', 'Стиралка 2.2 кВт', 'Дифавтомат C16 / 30мА'],
+    q: 'На стиральную машину в ванной выделили отдельную линию медью 3×2.5 мм² от дифавтомата C16 с током утечки 30 мА.',
+    ok: true,
+    formula: 'I = 2200 / 230 ≈ 9.6А; Дифавтомат = Автомат C16 + УЗО 30мА',
+    desc: 'Отличное решение. Отдельная линия, правильное сечение, защита и от перегрузки/КЗ, и от пробоя ТЭНа на корпус.'
+  },
+  {
+    specs: ['Старый фонд 2 провода', 'Перемычка N→PE', 'В розетке'],
+    q: 'В доме без заземления электрик поставил в розетке перемычку от рабочего нуля (N) на усики заземления (PE), чтобы «не щипала стиралка».',
+    ok: false,
+    formula: 'Обрыв нуля в стояке → фаза 230В через нагрузку на корпусе прибора!',
+    desc: 'Смертельно опасное «зануление» в розетке. Если в подъезде отгорит ноль или кто-то перепутает фазу с нулём в щитке, на металлическом корпусе стиральной машины мгновенно окажется 230В.'
+  },
+  {
+    specs: ['Варочная 7.2 кВт', 'Медь 6.0 мм²', 'Автомат C32'],
+    q: 'На индукционную варочную панель 7.2 кВт проложили отдельную линию ВВГнг-LS 3×6 мм² и защитили её автоматом C32 (плюс УЗО 40А 30 мА).',
+    ok: true,
+    formula: 'I = 7200 / 230 ≈ 31.3А ≤ 32А; I_доп(6 мм²) ≈ 40-46А',
+    desc: 'Грамотный расчёт. Жила 6 мм² спокойно держит ток варочной панели с запасом, а автомат C32 корректно её защищает.'
+  },
+  {
+    specs: ['Удлинитель на катушке', '3.5 кВт', 'Смотан в бухту'],
+    q: 'Во время ремонта подключили тепловую пушку 3.5 кВт через смотанный на катушке 30-метровый удлинитель 3×1.5 мм².',
+    ok: false,
+    formula: 'P_потерь = I²R; Плохой теплоотвод внутри бухты → расплавление',
+    desc: 'В смотанной катушке витки греют друг друга, тепло не уходит в воздух. При токе 15А и длине 30м (60м обеих жил) сопротивление около 0.7 Ом даст ~160 Вт тепла внутри катушки — изоляция спекается в монолит.'
+  },
+  {
+    specs: ['Медь 2.5 мм²', 'Автомат C20', 'Обычная розетка'],
+    q: 'На блок розеток в гостиной кинули медь 2.5 мм² и поставили автомат C20 — «кабель же 25 ампер держит, значит можно».',
+    ok: false,
+    formula: 'Номинал бытовой розетки = 16А < I_авт(20А)',
+    desc: 'Кабель 2.5 мм² может и выдержит 20А, но сама розетка и её контакты рассчитаны максимум на 16А. При подключении через тройник на 19–22А розетка начнёт плавиться, а автомат C20 не сработает.'
+  },
+  {
+    specs: ['Реле напряжения', 'Порог 190–255В', 'На вводе'],
+    q: 'После вводного автомата поставили реле контроля напряжения (РКН) на 63А с уставками отключения 190В и 255В.',
+    ok: true,
+    formula: 'Обрыв нуля в подъезде → до 380В в розетке → РКН рвёт цепь за ~0.02с',
+    desc: 'Одна из самых полезных штук в квартирном щитке. Защищает всю технику (холодильник, ПК, БП) от перекоса фаз при отгорании нуля в доме.'
+  },
+  {
+    specs: ['Шлейфование PE', '4 розетки подряд', 'Без ответвления'],
+    q: 'В блоке из 4 розеток жилу заземления (PE) протащили шлейфом — зажали под винт первой розетки, оттуда ко второй, третьей и четвёртой.',
+    ok: false,
+    formula: 'ПУЭ 1.7.144: проводник PE должен быть неразрывным',
+    desc: 'Если в первой розетке ослабнет винт или её снимут для замены, все остальные 3 розетки останутся без заземления. PE нужно ответвлять гильзой/клеммой в подрозетнике, не разрывая магистраль на механизме розетки.'
+  },
+  {
+    specs: ['Духовка 3.4 кВт', 'Медь 2.5 мм²', 'Автомат C16'],
+    q: 'Для встроенного духового шкафа на 3.4 кВт выделили отдельную линию ВВГнг-LS 3×2.5 мм² и автомат C16.',
+    ok: true,
+    formula: 'I = 3400 / 230 ≈ 14.8А ≤ 16А',
+    desc: 'Норма. 3.4 кВт — это 14.8А, штатный режим для отдельной линии 2.5 мм² с автоматом C16 и силовой розеткой на 16А (или клеммником).'
+  },
+  {
+    specs: ['Опрессовка ГМЛ', 'Медь 2.5 мм²', 'Термоусадка'],
+    q: 'В распределительных коробках медные жилы соединили опрессовкой в медных лужёных гильзах ГМЛ и изолировали клеевой термоусадкой.',
+    ok: true,
+    formula: 'R_конт ≈ R_целого провода; не требует обслуживания',
+    desc: 'Один из самых надёжных способов соединения. Холодная деформация создаёт монолитный контакт с минимальным переходным сопротивлением, который не ослабевает со временем.'
+  },
+  {
+    specs: ['Два провода в зажим', '1.5 мм² + 2.5 мм²', 'Один автомат'],
+    q: 'В нижний зажим одного автомата C16 одновременно засунули две жилы разного сечения: 2.5 мм² и 1.5 мм².',
+    ok: false,
+    formula: 'Зажим упирается в 2.5 мм² → жила 1.5 мм² болтается → R_конт ↑',
+    desc: 'Клемма автомата зажмёт толстую жилу, а тонкая останется с плохим прижимом. Под нагрузкой контакт начнёт греться, искрить и подпалит корпус автомата (плюс 1.5 мм² нельзя под C16).'
+  },
+  {
+    specs: ['Алюминий 2.5 мм²', 'Новая проводка', 'Квартира'],
+    q: 'Чтобы сэкономить на ремонте в квартире, решили проложить новые розеточные линии алюминиевым кабелем 2.5 мм².',
+    ok: false,
+    formula: 'ПУЭ 7.1.34: в жилых домах только медь (алюминий от 16 мм²)',
+    desc: 'Запрещено нормами. У алюминия выше сопротивление (в 1.6 раза хуже меди), он ломкий на изгиб и «течёт» под винтовыми клеммами розеток, требуя постоянной протяжки.'
+  }
+];
+
+let verdictLocked = false;
+
+function renderVerdict() {
+  verdictLocked = false;
+  const idx = state.vIdx % VERDICTS.length;
+  const item = VERDICTS[idx];
+  document.getElementById('verdictCounter').textContent = `${idx + 1} / ${VERDICTS.length}`;
+  document.getElementById('verdictSpecs').innerHTML = item.specs.map(s => `<span class="badge">${s}</span>`).join('');
+  document.getElementById('verdictQuestion').textContent = item.q;
+  document.getElementById('verdictButtons').style.display = 'grid';
+  const fb = document.getElementById('verdictFeedback');
+  fb.className = 'feedback-box';
+}
+
+function answerVerdict(userSaysOk) {
+  if (verdictLocked) return;
+  verdictLocked = true;
+  const item = VERDICTS[state.vIdx % VERDICTS.length];
+  const isCorrect = (userSaysOk === item.ok);
+  const fb = document.getElementById('verdictFeedback');
+  document.getElementById('verdictButtons').style.display = 'none';
+
+  if (isCorrect) {
+    state.xp += 15;
+    state.streak += 1;
+    playTone('ok');
+    fb.className = 'feedback-box show correct';
+    document.getElementById('verdictFbTitle').textContent = item.ok ? '✓ Верно! Это годное решение (+15 XP)' : '✓ Верно! Пожар предотвращён (+15 XP)';
+  } else {
+    state.streak = 0;
+    playTone('bad');
+    fb.className = 'feedback-box show wrong';
+    document.getElementById('verdictFbTitle').textContent = item.ok ? '✗ Ошибка — на самом деле тут всё по нормам' : '✗ Опасная ошибка! Это приведёт к аварии';
+  }
+  document.getElementById('verdictFbFormula').textContent = item.formula;
+  document.getElementById('verdictFbDesc').textContent = item.desc;
+  saveState();
+}
+
+function nextVerdict() {
+  playTone('click');
+  state.vIdx = (state.vIdx + 1) % VERDICTS.length;
+  saveState();
+  renderVerdict();
+}
+
+// --- TAB 2: PHYSICS SIMULATOR ---
+const SIM_TASKS = [
+  { title: 'Духовой шкаф на кухне', desc: 'Отдельная линия 15 м, мощность 3.4 кВт. Сухая зона.', power: 3400, len: 15, wet: false },
+  { title: 'Освещение в комнате', desc: 'Линия 12 м, люстра + споты 450 Вт. Сухая зона.', power: 450, len: 12, wet: false },
+  { title: 'Стиральная машина в ванной', desc: 'Линия 16 м, мощность 2.3 кВт. Влажная зона — обязательна защита человека!', power: 2300, len: 16, wet: true },
+  { title: 'Индукционная варочная панель', desc: 'Линия 14 м, пиковая мощность 7.0 кВт. Требует серьёзного сечения.', power: 7000, len: 14, wet: false },
+  { title: 'Кухонные розетки (чайник + СВЧ)', desc: 'Линия 18 м, одновременная нагрузка 3.5 кВт. Рядом мойка (нужно УЗО).', power: 3500, len: 18, wet: true },
+  { title: 'Бойлер в санузле', desc: 'Линия 20 м, мощность 2.5 кВт. Постоянный контакт с водой!', power: 2500, len: 20, wet: true },
+  { title: 'Тёплый пол + конвектор на лоджии', desc: 'Длинная трасса 32 м, мощность 3.2 кВт. Следи за падением напряжения!', power: 3200, len: 32, wet: false },
+  { title: 'Варочная 2 конфорки + вытяжка', desc: 'Линия 15 м, суммарная мощность 4.4 кВт.', power: 4400, len: 15, wet: false }
+];
+
+const simCfg = { mat: 'cu', sec: 2.5, brk: 16, rcd: 1, joint: 'good' };
+
+// Max continuous current (hidden installation in wall, 2 loaded cores)
+const MAX_AMP = {
+  cu: { 1.5: 15, 2.5: 21, 4: 27, 6: 34 },
+  al: { 1.5: 11, 2.5: 16, 4: 21, 6: 26 }
+};
+
+function setSim(key, val, el) {
+  playTone('click');
+  simCfg[key] = val;
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (key === 'mat') {
+    document.getElementById('rhoHint').textContent = val === 'cu' ? 'Cu: ρ = 0.0175' : 'Al: ρ = 0.028';
+  }
+  document.getElementById('svgBreakerTxt').textContent = 'C' + simCfg.brk;
+}
+
+function renderSimTask() {
+  const idx = state.sIdx % SIM_TASKS.length;
+  const t = SIM_TASKS[idx];
+  document.getElementById('simTaskCounter').textContent = `Задача ${idx + 1} / ${SIM_TASKS.length}`;
+  document.getElementById('simTaskTitle').textContent = t.title;
+  document.getElementById('simTaskDesc').textContent = t.desc;
+  document.getElementById('svgLoadTxt').textContent = (t.power / 1000).toFixed(1) + ' кВт';
+  document.getElementById('svgBreakerTxt').textContent = 'C' + simCfg.brk;
+  document.getElementById('svgWireL').setAttribute('stroke', '#00ff88');
+  document.getElementById('svgWireL').classList.remove('pulse-red');
+  document.getElementById('svgJoint').setAttribute('stroke', '#00ff88');
+  document.getElementById('svgTempTxt').textContent = '24°C';
+  document.getElementById('svgStatusTxt').textContent = 'Готово к подаче 230В';
+  document.getElementById('mCurrent').textContent = '— А';
+  document.getElementById('mDrop').textContent = '— %';
+  document.getElementById('mHeat').textContent = '— Вт';
+  document.getElementById('simFeedback').className = 'feedback-box';
+}
+
+function runSimulation() {
+  const t = SIM_TASKS[state.sIdx % SIM_TASKS.length];
+  const U = 230;
+  const I = t.power / U;
+  const rho = simCfg.mat === 'cu' ? 0.0175 : 0.028;
+  const Rcable = rho * (2 * t.len) / simCfg.sec;
+  const Rjoint = simCfg.joint === 'bad' ? 0.35 : 0.002;
+  const dU = I * (Rcable + Rjoint);
+  const dUPct = (dU / U) * 100;
+  const Pheat = I * I * (Rcable + Rjoint);
+  const Pjoint = I * I * Rjoint;
+  const maxI = MAX_AMP[simCfg.mat][simCfg.sec];
+  const loadRatio = I / maxI;
+  const temp = Math.round(24 + Math.min(180, (loadRatio * loadRatio) * 46 + Pjoint * 1.4));
+
+  document.getElementById('mCurrent').textContent = I.toFixed(1) + ' А';
+  document.getElementById('mDrop').textContent = dUPct.toFixed(1) + ' %';
+  document.getElementById('mHeat').textContent = Pheat.toFixed(1) + ' Вт';
+  document.getElementById('svgTempTxt').textContent = temp + '°C';
+
+  let errors = [];
+  let warns = [];
+
+  if (simCfg.mat === 'al') {
+    errors.push('Алюминий тоньше 16 мм² запрещён для новой проводки в квартирах (ПУЭ 7.1.34) — выше сопротивление и ломкость.');
+  }
+  if (simCfg.joint === 'bad') {
+    errors.push(`Плохая скрутка дала локальный нагрев ${Pjoint.toFixed(0)} Вт в одной точке (P = I²R) — коробка начнёт плавиться!`);
+  }
+  if (I > simCfg.brk) {
+    errors.push(`Ток нагрузки (${I.toFixed(1)}А) выше номинала автомата C${simCfg.brk} — автомат будет выбивать.`);
+  }
+  if (simCfg.brk > maxI) {
+    errors.push(`Автомат C${simCfg.brk} НЕ защищает кабель ${simCfg.sec} мм² (допустимо до ${maxI}А) — при перегрузке кабель сгорит раньше автомата.`);
+  }
+  if (I > maxI) {
+    errors.push(`Перегрев кабеля! Ток ${I.toFixed(1)}А превышает допустимые ${maxI}А для этого сечения.`);
+  }
+  if (t.wet && !simCfg.rcd) {
+    errors.push('Влажная зона без УЗО 30 мА — смертельный риск при пробое изоляции на корпус.');
+  }
+  if (dUPct > 5) {
+    warns.push(`Большое падение напряжения (${dUPct.toFixed(1)}% > 5%). Прибор недополучит мощность, лучше взять сечение побольше.`);
+  }
+
+  const wire = document.getElementById('svgWireL');
+  const joint = document.getElementById('svgJoint');
+  const status = document.getElementById('svgStatusTxt');
+  const fb = document.getElementById('simFeedback');
+
+  if (errors.length > 0) {
+    playTone('bad');
+    wire.setAttribute('stroke', '#ff3b5c');
+    wire.classList.add('pulse-red');
+    joint.setAttribute('stroke', '#ff3b5c');
+    status.textContent = I > simCfg.brk ? '⚡ АВТОМАТ ВЫБИЛО!' : '🔥 АВАРИЙНЫЙ РЕЖИМ!';
+    fb.className = 'feedback-box show wrong';
+    document.getElementById('simFbTitle').textContent = '🔥 Схема не прошла проверку';
+    document.getElementById('simFbDesc').textContent = errors.join(' ');
+    state.streak = 0;
+  } else if (warns.length > 0) {
+    playTone('ok');
+    wire.setAttribute('stroke', '#ffb800');
+    wire.classList.remove('pulse-red');
+    joint.setAttribute('stroke', '#ffb800');
+    status.textContent = '⚠ Работает с замечанием';
+    fb.className = 'feedback-box show warn';
+    document.getElementById('simFbTitle').textContent = '⚠ Работать будет, но есть нюанс (+10 XP)';
+    document.getElementById('simFbDesc').textContent = warns.join(' ');
+    state.xp += 10;
+  } else {
+    playTone('ok');
+    wire.setAttribute('stroke', '#00ff88');
+    wire.classList.remove('pulse-red');
+    joint.setAttribute('stroke', '#00ff88');
+    status.textContent = '✓ Линия в штатном режиме';
+    fb.className = 'feedback-box show correct';
+    document.getElementById('simFbTitle').textContent = '✓ Идеальная сборка! (+25 XP)';
+    document.getElementById('simFbDesc').textContent = `Ток ${I.toFixed(1)}А в норме для ${simCfg.sec} мм², автомат C${simCfg.brk} защищает кабель, падение напряжения всего ${dUPct.toFixed(1)}%, нагрев минимальный.`;
+    state.xp += 25;
+    state.streak += 1;
+  }
+  saveState();
+}
+
+function nextSimTask() {
+  playTone('click');
+  state.sIdx = (state.sIdx + 1) % SIM_TASKS.length;
+  saveState();
+  renderSimTask();
+}
+
+// --- TAB 3: SABOTAGE CASES ---
+const SABOTAGE = [
+  {
+    title: 'Сборка щитка для однушки',
+    items: [
+      'Вводной двухполюсный автомат C40 на кабеле 10 мм².',
+      'Реле контроля напряжения 63А сразу после вводного автомата.',
+      'Рабочий ноль (N) после УЗО объединён с общей шиной заземления (PE).',
+      'На свет стоит C10 (1.5 мм²), на розетки C16 (2.5 мм²).'
+    ],
+    bad: 2,
+    explain: 'После УЗО ноль (N) и землю (PE) объединять категорически нельзя! Часть рабочего тока уйдёт на PE, и УЗО будет мгновенно выбивать при включении любой нагрузки.'
+  },
+  {
+    title: 'Кухонная группа',
+    items: [
+      'На варочную панель 7 кВт идёт отдельный кабель 3×6 мм² под автоматом C32.',
+      'На духовой шкаф 3.2 кВт кинули 3×2.5 мм² под автоматом C16.',
+      'На посудомойку и розетки фартука поставили дифавтомат C16 / 30мА.',
+      'На вытяжку и подсветку фартука кинули 1.5 мм² и посадили их в один зажим с автоматом C25.'
+    ],
+    bad: 3,
+    explain: 'Кабель 1.5 мм² под автоматом C25 не защищён от перегрузки, плюс два разных сечения в одном зажиме автомата приведут к плохому контакту и нагреву.'
+  },
+  {
+    title: 'Санузел и ванная',
+    items: [
+      'Стиральная машина подключена к розетке со шторками и крышкой IP44 в 70 см от ванны.',
+      'На защиту ванной поставили противопожарное УЗО 300 мА вместо 30 мА (или 10 мА).',
+      'Тёплый пол подключён через терморегулятор с датчиком температуры пола.',
+      'Освещение в ванной на отдельном автомате C10 с кабелем 3×1.5 мм².'
+    ],
+    bad: 1,
+    explain: 'УЗО на 300 мА НЕ спасает человека (смертельный ток — от 50–100 мА)! Оно нужно только против пожара на вводе. Для защиты человека ставят 30 мА (или 10 мА для влажных зон).'
+  },
+  {
+    title: 'Монтаж в спальне',
+    items: [
+      'Розетки у кровати проложены кабелем ВВГнг-LS 3×2.5 мм².',
+      'Проводка идёт строго вертикально и горизонтально с поворотами под 90°.',
+      'Кабель к розеткам проложили по диагонали через центр стены, чтобы сэкономить 3 метра.',
+      'Подрозетники вмазаны на гипсовую штукатурку вровень со стеной.'
+    ],
+    bad: 2,
+    explain: 'Диагональная прокладка — мина замедленного действия. Через год при навешивании полки или телевизора перфоратор гарантированно попадёт точно в кабель.'
+  },
+  {
+    title: 'Распределительная коробка',
+    items: [
+      'Коробка установлена заподлицо, крышка закрыта обоями, но к ней есть доступ.',
+      'Медные жилы скручены вручную на 2 витка без опрессовки/сварки и оставлены под слоем ПВХ-изоленты.',
+      'Фаза, ноль и земля строго соблюдены по цветам (белый/коричневый, синий, жёлто-зелёный).',
+      'Свет и розетки разведены в разные группы на свои автоматы.'
+    ],
+    bad: 1,
+    explain: 'Голая скрутка без опрессовки, сварки, пайки или клеммников запрещена ПУЭ. Со временем металл релаксирует, контакт ослабевает, растёт R и начинается нагрев.'
+  },
+  {
+    title: 'Замена автомата при ремонте',
+    items: [
+      'Перед работой отключили вводной автомат и проверили отсутствие фазы индикатором/мультиметром.',
+      'Автомат C16 на розетки начал выбивать при включении обогревателя + чайника + утюга (5.5 кВт), и его просто заменили на C32.',
+      'Все винты на шинах N и PE протянули отвёрткой с контролем усилия.',
+      'Наклеили понятную маркировку на каждый автомат в щитке.'
+    ],
+    bad: 1,
+    explain: 'Автомат выбивал не потому что «плохой», а потому что спасал кабель 2.5 мм² и розетку 16А от перегрузки в 24А! Замена на C32 убирает защиту и гарантирует оплавление проводки.'
+  },
+  {
+    title: 'Подключение люстры',
+    items: [
+      'На люстру приходят L, N и PE кабелем 3×1.5 мм².',
+      'На потолке жилы соединили через самозажимные клеммы WAGO 221.',
+      'Фазу подали напрямую на клемму люстры, а ноль пустили через выключатель.',
+      'Автомат на линию освещения — C10.'
+    ],
+    bad: 2,
+    explain: 'Выключатель всегда обязан разрывать фазу (L), а не ноль (N). Иначе при выключенном свете патрон остаётся под опасным потенциалом 230В.'
+  },
+  {
+    title: 'Старый алюминий + новая розетка',
+    items: [
+      'К старой алюминиевой жиле 2.5 мм² подключили медный отвод через клеммник с кварцево-вазелиновой пастой.',
+      'Алюминиевую жилу зачистили от тёмного оксида перед зажимом.',
+      'На эту старую алюминиевую линию 2.5 мм² поставили новый автомат C25 «с запасом».',
+      'Повесили нагрузку не более 2.5 кВт.'
+    ],
+    bad: 2,
+    explain: 'Старый алюминий 2.5 мм² держит максимум ~15–16А (и то с оглядкой на возраст изоляции). Автомат C25 для него смертелен — максимум C10 или C16.'
+  }
+];
+
+let sabLocked = false;
+
+function renderSabotage() {
+  sabLocked = false;
+  const idx = state.sabIdx % SABOTAGE.length;
+  const c = SABOTAGE[idx];
+  document.getElementById('sabCounter').textContent = `Кейс ${idx + 1} / ${SABOTAGE.length}`;
+  document.getElementById('sabTitle').textContent = c.title;
+  document.getElementById('sabFeedback').className = 'feedback-box';
+  const list = document.getElementById('sabList');
+  list.innerHTML = c.items.map((txt, i) => `
+    <button class="sabotage-item" onclick="pickSabotage(${i}, this)">
+      <span class="sabotage-num">${i + 1}</span>
+      <span>${txt}</span>
+    </button>
+  `).join('');
+}
+
+function pickSabotage(i, btn) {
+  if (sabLocked) return;
+  sabLocked = true;
+  const c = SABOTAGE[state.sabIdx % SABOTAGE.length];
+  const allBtns = document.querySelectorAll('.sabotage-item');
+  const fb = document.getElementById('sabFeedback');
+
+  if (i === c.bad) {
+    btn.classList.add('is-right');
+    playTone('ok');
+    state.xp += 20;
+    state.streak += 1;
+    fb.className = 'feedback-box show correct';
+    document.getElementById('sabFbTitle').textContent = '✓ Точно в цель! Диверсия найдена (+20 XP)';
+  } else {
+    btn.classList.add('is-wrong');
+    allBtns[c.bad].classList.add('is-right');
+    playTone('bad');
+    state.streak = 0;
+    fb.className = 'feedback-box show wrong';
+    document.getElementById('sabFbTitle').textContent = `✗ Мимо — косяк был в пункте №${c.bad + 1}`;
+  }
+  document.getElementById('sabFbDesc').textContent = c.explain;
+  saveState();
+}
+
+function nextSabotage() {
+  playTone('click');
+  state.sabIdx = (state.sabIdx + 1) % SABOTAGE.length;
+  saveState();
+  renderSabotage();
+}
+
+// --- TAB 4: CALCULATOR ---
+function updateCalc() {
+  const P = Math.max(1, parseFloat(document.getElementById('cPower').value) || 0);
+  const L = Math.max(1, parseFloat(document.getElementById('cLen').value) || 0);
+  const S = parseFloat(document.getElementById('cSec').value);
+  const mat = document.getElementById('cMat').value;
+  const rho = mat === 'cu' ? 0.0175 : 0.028;
+  const I = P / 230;
+  const R = rho * (2 * L) / S;
+  const dU = I * R;
+  const dUPct = (dU / 230) * 100;
+  const Pheat = I * I * R;
+  const recBrk = S <= 1.5 ? 'C10' : S <= 2.5 ? 'C16' : S <= 4 ? 'C25' : S <= 6 ? 'C32' : 'C40-50';
+  document.getElementById('calcOut').innerHTML =
+    `Ток I = <b>${I.toFixed(1)} А</b> · Сопротивление 2 жил R = <b>${R.toFixed(3)} Ом</b><br>` +
+    `Падение ΔU = <b>${dU.toFixed(1)} В (${dUPct.toFixed(1)}%)</b> · Потери I²R = <b>${Pheat.toFixed(1)} Вт</b><br>` +
+    `Макс. автомат под ${S} мм² (медь): <b>${recBrk}</b>`;
+}
+
+// INIT
+updateHeader();
+renderVerdict();
+renderSimTask();
+renderSabotage();
+updateCalc();
+</script>
+</body>
+</html>

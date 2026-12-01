@@ -1,0 +1,8 @@
+{
+  "appId": "com.electromaster.trainer",
+  "appName": "ЭлектроМастер",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0a0d0f"
+  }
+}
